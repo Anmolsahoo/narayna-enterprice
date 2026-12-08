@@ -122,7 +122,7 @@ export const QuoteDrawer: React.FC = () => {
             <input
               id="qd-phone"
               type="tel"
-              placeholder="+91 98765 43210"
+              placeholder="+91-9938488895"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
@@ -134,7 +134,7 @@ export const QuoteDrawer: React.FC = () => {
             <input
               id="qd-city"
               type="text"
-              placeholder={`e.g. Bhubaneswar — ₹${estimatedBill.toLocaleString('en-IN')}/mo`}
+              placeholder={`e.g. Soro, Balasore — ₹${estimatedBill.toLocaleString('en-IN')}/mo`}
               value={city}
               onChange={(e) => setCity(e.target.value)}
             />

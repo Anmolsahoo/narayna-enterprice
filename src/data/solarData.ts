@@ -219,8 +219,8 @@ export const SERVICE_GALLERY_PHOTOS: ServiceGalleryPhoto[] = [
   },
 ];
 
-export const COMPANY_PHONE_DISPLAY = '+91 80187 06904';
-export const COMPANY_PHONE_E164 = '918018706904';
-export const COMPANY_EMAIL = 'info@narayanenterprises.in';
+export const COMPANY_PHONE_DISPLAY = '+91-9938488895';
+export const COMPANY_PHONE_E164 = '919938488895';
+export const COMPANY_EMAIL = 'Narayanenterprisegroup@gmail.com';
 export const COMPANY_HOURS = 'Mon – Sat: 9:00 AM – 7:00 PM';
 export const COMPANY_ADDRESS = 'Near Hensaguda Bus Stop, Nischintapur, Soro, Balasore - 756045, Odisha';

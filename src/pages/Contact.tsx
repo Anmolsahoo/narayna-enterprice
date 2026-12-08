@@ -164,7 +164,7 @@ export const Contact: React.FC = () => {
                 <input
                   id="contactPhone"
                   type="tel"
-                  placeholder="+91 98765 43210"
+                  placeholder="+91-9938488895"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   required
@@ -220,7 +220,7 @@ export const Contact: React.FC = () => {
                 <input
                   id="contactBill"
                   type="text"
-                  placeholder="e.g. Bhubaneswar — ₹5,000/mo"
+                  placeholder="e.g. Soro, Balasore — ₹5,000/mo"
                   value={cityBill}
                   onChange={(e) => setCityBill(e.target.value)}
                 />
