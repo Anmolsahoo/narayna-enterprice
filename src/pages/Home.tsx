@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -34,11 +34,18 @@ const ServiceIcon: React.FC<{ name: SolarService['iconName'] }> = ({ name }) => 
 
 export const Home: React.FC = () => {
   const { openQuoteDrawer, estimatedBill, setEstimatedBill } = useQuote();
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 992px)').matches : true
+  );
   const benefitsRef = useRef<HTMLDivElement>(null);
   const tiltRafRef = useRef<number | null>(null);
 
   useEffect(() => {
+    const mq = window.matchMedia('(min-width: 992px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener('change', onChange);
     return () => {
+      mq.removeEventListener('change', onChange);
       if (tiltRafRef.current !== null) cancelAnimationFrame(tiltRafRef.current);
     };
   }, []);
@@ -82,11 +89,21 @@ export const Home: React.FC = () => {
           onMouseMove={handleHeroMouseMove}
           onMouseLeave={handleHeroMouseLeave}
         >
-          <div className="hero-bg-wrap" aria-hidden="true">
-            <img src="/images/hero-solar-house.jpg" alt="" className="hero-bg-image" />
-            <div className="hero-sky-overlay" />
-            <div className="hero-sun-glow" />
-          </div>
+          {isDesktop && (
+            <div className="hero-bg-wrap" aria-hidden="true">
+              <img
+                src="/images/hero-solar-house.webp"
+                alt=""
+                className="hero-bg-image"
+                width={1440}
+                height={810}
+                fetchPriority="high"
+                decoding="async"
+              />
+              <div className="hero-sky-overlay" />
+              <div className="hero-sun-glow" />
+            </div>
+          )}
 
           <div className="container hero-grid">
             <div className="hero-content">
@@ -122,12 +139,18 @@ export const Home: React.FC = () => {
             </div>
 
             {/* Mobile-only dedicated hero house frame (matches mobile mockup) */}
-            <div className="hero-mobile-photo">
-              <img
-                src="/images/hero-solar-house.jpg"
-                alt="Modern solar-powered home installed by Narayan Enterprises"
-              />
-            </div>
+            {!isDesktop && (
+              <div className="hero-mobile-photo">
+                <img
+                  src="/images/hero-solar-house-mobile.webp"
+                  alt="Modern solar-powered home installed by Narayan Enterprises"
+                  width={720}
+                  height={405}
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </div>
+            )}
           </div>
 
           {/* Sweeping Orange & Green Curved Wave Divider */}
@@ -245,7 +268,14 @@ export const Home: React.FC = () => {
             {CORE_SERVICES.map((service) => (
               <article className="service-card" key={service.id}>
                 <div className="service-media">
-                  <img src={service.image} alt={service.title} loading="lazy" />
+                  <img
+                    src={service.image}
+                    alt={service.title}
+                    width={720}
+                    height={405}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </div>
                 <div
                   className={`service-icon-badge ${

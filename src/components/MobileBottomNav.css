@@ -6,8 +6,7 @@
   right: 0;
   z-index: 95;
   height: 66px;
-  background-color: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(12px);
+  background-color: #ffffff;
   border-top: 1px solid rgba(15, 23, 42, 0.08);
   box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
 }

@@ -56,7 +56,14 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({ compactHeader = 
               onClick={() => setActiveIndex(idx)}
               aria-label={`View ${item.title} full size`}
             >
-              <img src={item.image} alt={item.title} loading="lazy" />
+              <img
+                src={item.image}
+                alt={item.title}
+                width={820}
+                height={820}
+                loading="lazy"
+                decoding="async"
+              />
               <span className="sg-zoom-pill">
                 <ZoomIn size={15} />
                 <span>View</span>

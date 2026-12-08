@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import Lenis from 'lenis';
+import type Lenis from 'lenis';
 
 declare global {
   interface Window {
@@ -12,27 +12,42 @@ export const SmoothScroll: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    const lenis = new Lenis({
-      lerp: 0.09,
-      smoothWheel: true,
-      wheelMultiplier: 0.9,
-      syncTouch: false,
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
+    // Use native hardware-accelerated scrolling on touch/mobile & reduced-motion devices
+    // so 4G mobile phones experience zero JS scroll-loop overhead or lag.
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!isFinePointer || prefersReducedMotion) {
+      return;
+    }
+
+    let lenisInstance: Lenis | undefined;
+    let rafId = 0;
+    let cancelled = false;
+
+    import('lenis').then(({ default: LenisClass }) => {
+      if (cancelled) return;
+      lenisInstance = new LenisClass({
+        lerp: 0.11,
+        smoothWheel: true,
+        wheelMultiplier: 0.95,
+        syncTouch: false,
+        orientation: 'vertical',
+        gestureOrientation: 'vertical',
+      });
+
+      window.__lenis = lenisInstance;
+
+      const raf = (time: number) => {
+        lenisInstance?.raf(time);
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
     });
 
-    window.__lenis = lenis;
-
-    let rafId: number;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
     return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
+      cancelled = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      lenisInstance?.destroy();
       delete window.__lenis;
     };
   }, []);

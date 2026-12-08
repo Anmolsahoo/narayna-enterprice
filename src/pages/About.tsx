@@ -28,7 +28,14 @@ export const About: React.FC = () => {
       <section className="section-padding">
         <div className="container about-story-grid">
           <div className="about-photo-frame">
-            <img src="/images/service-maintenance.jpg" alt="Narayan Enterprises solar installation technician" />
+            <img
+              src="/images/service-maintenance.webp"
+              alt="Narayan Enterprises solar installation technician"
+              width={720}
+              height={405}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
 
           <div className="about-story-text">

@@ -121,6 +121,11 @@
 }
 
 @media (max-width: 991px) {
+  .site-header {
+    background-color: var(--white);
+    backdrop-filter: none;
+  }
+
   .desktop-nav {
     display: none;
   }

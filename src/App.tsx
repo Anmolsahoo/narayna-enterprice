@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
 import { ArrowLeft, Sun } from 'lucide-react';
 import { Navbar } from './components/Navbar';
@@ -10,9 +10,25 @@ import { WhatsAppWidget } from './components/WhatsAppWidget';
 import { QuoteDrawer } from './components/QuoteDrawer';
 import { QuoteProvider } from './context/QuoteContext';
 import { Home } from './pages/Home';
-import { Services } from './pages/Services';
-import { About } from './pages/About';
-import { Contact } from './pages/Contact';
+
+const Services = lazy(() => import('./pages/Services').then((m) => ({ default: m.Services })));
+const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
+const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
+
+const PageLoader: React.FC = () => (
+  <div
+    style={{
+      minHeight: '50vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: 'var(--slate-600)',
+      fontWeight: 600,
+    }}
+  >
+    Loading...
+  </div>
+);
 
 const NotFound: React.FC = () => (
   <div
@@ -59,13 +75,15 @@ export const App: React.FC = () => {
         <SmoothScroll />
         <Navbar />
         <main>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/services" element={<Services />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/services" element={<Services />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </main>
         <Footer />
         <QuoteDrawer />

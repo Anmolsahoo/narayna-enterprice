@@ -22,9 +22,12 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ variant = 'default' }) => 
       }}
     >
       <img
-        src="/images/logo.jpg"
+        src="/images/logo.webp"
         alt="Narayan Enterprises"
         className="brand-logo-img"
+        width={68}
+        height={68}
+        decoding="sync"
         style={{
           mixBlendMode: isLight ? 'normal' : 'multiply',
           display: 'block',
