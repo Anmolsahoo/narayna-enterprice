@@ -1,0 +1,206 @@
+.page-hero-banner {
+  background: linear-gradient(180deg, #e7f3fc 0%, #f8fbfe 100%);
+  padding-block: 48px 36px;
+  text-align: center;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.page-hero-banner .section-subtitle {
+  margin-inline: auto;
+  max-width: 640px;
+}
+
+.services-search-wrap {
+  position: relative;
+  max-width: 520px;
+  margin: 24px auto 18px;
+}
+
+.services-search-wrap .search-lead-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--slate-500);
+}
+
+.services-search-wrap input {
+  width: 100%;
+  padding: 13px 18px 13px 44px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(15, 23, 42, 0.12);
+  background-color: var(--white);
+  font-size: 0.94rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.services-search-wrap input:focus {
+  outline: none;
+  border-color: var(--orange-500);
+}
+
+.category-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.category-pill {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background-color: var(--white);
+  color: var(--slate-700);
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.category-pill.active,
+.category-pill:hover {
+  background-color: var(--green-600);
+  border-color: var(--green-600);
+  color: var(--white);
+}
+
+.packages-section-divider {
+  margin-top: 64px;
+  padding-top: 52px;
+  border-top: 1px solid var(--slate-200);
+}
+
+.packages-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.package-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--white);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.package-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(249, 115, 22, 0.35);
+}
+
+.package-body {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.package-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.package-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--green-100);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--green-700);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.package-badge-inline {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #ff7a18 0%, #ea580c 100%);
+  color: var(--white);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.package-body h3 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--slate-900);
+}
+
+.package-ideal {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  color: var(--slate-600);
+}
+
+.package-specs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--sky-50);
+  margin-bottom: 14px;
+}
+
+.package-specs span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--slate-500);
+}
+
+.package-specs strong {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--slate-900);
+}
+
+.package-features {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.86rem;
+  color: var(--slate-700);
+  flex: 1;
+}
+
+.package-features li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-catalog {
+  text-align: center;
+  padding: 40px 20px;
+  background-color: #f8fafc;
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 1024px) {
+  .packages-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .packages-grid {
+    grid-template-columns: 1fr;
+  }
+}
