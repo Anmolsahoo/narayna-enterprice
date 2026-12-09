@@ -5,68 +5,27 @@
 .sg-header-compact {
   text-align: center;
   max-width: 680px;
-  margin: 0 auto 26px;
+  margin: 0 auto 28px;
 }
 
-.sg-carousel-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+/* Seamless Left-to-Right Auto-Scroll Viewport (Home Page Only — Zero Duplicate Photos) */
+.sg-carousel-viewport {
+  width: 100%;
+  overflow: hidden;
+  padding-block: 4px 14px;
 }
 
-.sg-scroll-hint {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--slate-500);
-}
-
-.sg-nav-buttons {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.sg-nav-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(15, 23, 42, 0.12);
-  background-color: var(--white);
-  color: var(--slate-800);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
-}
-
-.sg-nav-btn:hover {
-  background-color: var(--orange-500);
-  border-color: var(--orange-500);
-  color: var(--white);
-}
-
-/* Horizontal Auto-Scroll Track (Home Page Only — No Duplicates) */
 .sg-carousel-track {
   display: flex;
   flex-direction: row;
   gap: 20px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: 4px 2px 14px;
-  scrollbar-width: none;
-}
-
-.sg-carousel-track::-webkit-scrollbar {
-  display: none;
+  width: max-content;
+  will-change: transform;
 }
 
 .sg-card-slide {
-  flex: 0 0 340px;
-  width: 340px;
+  flex: 0 0 330px;
+  width: 330px;
 }
 
 .sg-grid {
@@ -262,6 +221,10 @@
 @media (max-width: 600px) {
   .sg-grid {
     grid-template-columns: 1fr;
+  }
+
+  .sg-carousel-track {
+    gap: 16px;
   }
 
   .sg-card-slide {

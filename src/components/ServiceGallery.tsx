@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 import { SERVICE_GALLERY_PHOTOS } from '../data/solarData';
 import { useQuote } from '../context/QuoteContext';
@@ -16,14 +16,112 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const directionRef = useRef<1 | -1>(1);
-  const posRef = useRef<number>(0);
-  const pauseUntilRef = useRef<number>(0);
-  const { openQuoteDrawer } = useQuote();
+  const [order, setOrder] = useState<number[]>(() => SERVICE_GALLERY_PHOTOS.map((_, idx) => idx));
 
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef<number>(0);
+  const stepWidthRef = useRef<number>(350);
+  const rotatingRef = useRef<boolean>(false);
+  const initializedRef = useRef<boolean>(false);
+
+  const { openQuoteDrawer } = useQuote();
   const isCarousel = layout === 'carousel';
 
+  const measureStepWidth = (): number => {
+    const track = trackRef.current;
+    if (!track || track.children.length === 0) return 350;
+    const first = track.children[0] as HTMLElement;
+    const style = window.getComputedStyle(track);
+    const gap = parseFloat(style.columnGap || style.gap || '20') || 20;
+    return first.getBoundingClientRect().width + gap;
+  };
+
+  // Keep DOM order & transform offset synchronized in the exact same paint frame
+  useLayoutEffect(() => {
+    if (!isCarousel) return;
+    const track = trackRef.current;
+    if (!track) return;
+
+    const step = measureStepWidth();
+    stepWidthRef.current = step;
+
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      offsetRef.current = -step;
+    } else if (rotatingRef.current) {
+      offsetRef.current -= step;
+      rotatingRef.current = false;
+    }
+
+    track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+  }, [order, isCarousel]);
+
+  // Re-measure on viewport resize
+  useEffect(() => {
+    if (!isCarousel) return;
+    const onResize = () => {
+      const step = measureStepWidth();
+      stepWidthRef.current = step;
+      if (offsetRef.current < -step || offsetRef.current > 0) {
+        offsetRef.current = -step;
+        if (trackRef.current) {
+          trackRef.current.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+        }
+      }
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, [isCarousel]);
+
+  // Pause animation when scrolled out of view
+  useEffect(() => {
+    if (!isCarousel || !viewportRef.current || !('IntersectionObserver' in window)) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    obs.observe(viewportRef.current);
+    return () => obs.disconnect();
+  }, [isCarousel]);
+
+  // Continuous seamless left-to-right auto-scroll with ZERO duplicate photos
+  useEffect(() => {
+    if (!isCarousel || isPaused || !isVisible || activeIndex !== null) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    let lastTime = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const track = trackRef.current;
+      if (track && !rotatingRef.current) {
+        const speedPxPerSec = 52;
+        const nextOffset = offsetRef.current + speedPxPerSec * dt;
+
+        if (nextOffset >= 0) {
+          offsetRef.current = nextOffset;
+          rotatingRef.current = true;
+          setOrder((prev) => [prev[prev.length - 1], ...prev.slice(0, -1)]);
+        } else {
+          offsetRef.current = nextOffset;
+          track.style.transform = `translate3d(${nextOffset}px, 0, 0)`;
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isCarousel, isPaused, isVisible, activeIndex]);
+
+  // Keyboard navigation in Lightbox
   useEffect(() => {
     if (activeIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -41,75 +139,20 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeIndex]);
 
-  // Only animate auto-scroll when carousel is in viewport
-  useEffect(() => {
-    if (!isCarousel || !trackRef.current || !('IntersectionObserver' in window)) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => setIsVisible(entry.isIntersecting),
-      { threshold: 0.15 }
-    );
-    obs.observe(trackRef.current);
-    return () => obs.disconnect();
-  }, [isCarousel]);
-
-  // Smooth continuous auto-scroll (0 <-> maxScroll) with ZERO duplicate photos
-  useEffect(() => {
-    if (!isCarousel || isPaused || !isVisible || activeIndex !== null) return;
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
+  const handleMouseEnter = () => {
+    if (isCarousel && window.matchMedia('(hover: hover)').matches) {
+      setIsPaused(true);
     }
+  };
 
-    const el = trackRef.current;
-    if (!el) return;
-
-    posRef.current = el.scrollLeft;
-    let lastTime = performance.now();
-    let rafId = 0;
-
-    const tick = (now: number) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-
-      const maxScroll = el.scrollWidth - el.clientWidth;
-      if (maxScroll > 4 && now >= pauseUntilRef.current) {
-        const speedPxPerSec = 58;
-        posRef.current += directionRef.current * speedPxPerSec * dt;
-
-        if (posRef.current >= maxScroll) {
-          posRef.current = maxScroll;
-          directionRef.current = -1;
-          pauseUntilRef.current = now + 900;
-        } else if (posRef.current <= 0) {
-          posRef.current = 0;
-          directionRef.current = 1;
-          pauseUntilRef.current = now + 900;
-        }
-
-        el.scrollLeft = posRef.current;
-      }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isCarousel, isPaused, isVisible, activeIndex]);
-
-  const scrollByButton = (dir: 'left' | 'right') => {
-    const el = trackRef.current;
-    if (!el) return;
-    const step = Math.min(360, Math.round(el.clientWidth * 0.85));
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    const next =
-      dir === 'right'
-        ? Math.min(maxScroll, el.scrollLeft + step)
-        : Math.max(0, el.scrollLeft - step);
-    posRef.current = next;
-    pauseUntilRef.current = performance.now() + 2000;
-    el.scrollTo({ left: next, behavior: 'smooth' });
+  const handleMouseLeave = () => {
+    if (isCarousel && window.matchMedia('(hover: hover)').matches) {
+      setIsPaused(false);
+    }
   };
 
   const activePhoto = activeIndex !== null ? SERVICE_GALLERY_PHOTOS[activeIndex] : null;
+  const displayIndices = isCarousel ? order : SERVICE_GALLERY_PHOTOS.map((_, idx) => idx);
 
   return (
     <div className="service-gallery-block">
@@ -127,76 +170,55 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
         </p>
       </div>
 
-      {isCarousel && (
-        <div className="sg-carousel-controls">
-          <span className="sg-scroll-hint">Auto-scrolling showcase &bull; Tap any poster to view</span>
-          <div className="sg-nav-buttons">
-            <button
-              type="button"
-              className="sg-nav-btn"
-              onClick={() => scrollByButton('left')}
-              aria-label="Scroll service posters left"
-            >
-              <ChevronLeft size={19} />
-            </button>
-            <button
-              type="button"
-              className="sg-nav-btn"
-              onClick={() => scrollByButton('right')}
-              aria-label="Scroll service posters right"
-            >
-              <ChevronRight size={19} />
-            </button>
-          </div>
-        </div>
-      )}
-
       <div
-        ref={trackRef}
-        className={isCarousel ? 'sg-carousel-track' : 'sg-grid'}
-        onMouseEnter={() => isCarousel && setIsPaused(true)}
-        onMouseLeave={() => isCarousel && setIsPaused(false)}
-        onTouchStart={() => isCarousel && setIsPaused(true)}
-        onTouchEnd={() => isCarousel && setIsPaused(false)}
+        ref={viewportRef}
+        className={isCarousel ? 'sg-carousel-viewport' : undefined}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
       >
-        {SERVICE_GALLERY_PHOTOS.map((item, idx) => (
-          <article key={item.id} className={isCarousel ? 'sg-card sg-card-slide' : 'sg-card'}>
-            <button
-              type="button"
-              className="sg-image-btn"
-              onClick={() => setActiveIndex(idx)}
-              aria-label={`View ${item.title} full size`}
-            >
-              <img
-                src={item.image}
-                alt={item.title}
-                width={820}
-                height={820}
-                loading={isCarousel ? 'eager' : 'lazy'}
-                decoding="async"
-              />
-              <span className="sg-zoom-pill">
-                <ZoomIn size={15} />
-                <span>View</span>
-              </span>
-            </button>
+        <div ref={trackRef} className={isCarousel ? 'sg-carousel-track' : 'sg-grid'}>
+          {displayIndices.map((photoIdx) => {
+            const item = SERVICE_GALLERY_PHOTOS[photoIdx];
+            return (
+              <article key={item.id} className={isCarousel ? 'sg-card sg-card-slide' : 'sg-card'}>
+                <button
+                  type="button"
+                  className="sg-image-btn"
+                  onClick={() => setActiveIndex(photoIdx)}
+                  aria-label={`View ${item.title} full size`}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    width={820}
+                    height={820}
+                    loading={isCarousel ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                  <span className="sg-zoom-pill">
+                    <ZoomIn size={15} />
+                    <span>View</span>
+                  </span>
+                </button>
 
-            <div className="sg-card-footer">
-              <div>
-                <h3 className="sg-card-title">{item.title}</h3>
-                <p className="sg-card-sub">{item.subtitle}</p>
-              </div>
-              <button
-                type="button"
-                className="service-arrow-btn"
-                aria-label={`Get quote for ${item.title}`}
-                onClick={() => openQuoteDrawer(item.serviceTarget)}
-              >
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          </article>
-        ))}
+                <div className="sg-card-footer">
+                  <div>
+                    <h3 className="sg-card-title">{item.title}</h3>
+                    <p className="sg-card-sub">{item.subtitle}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="service-arrow-btn"
+                    aria-label={`Get quote for ${item.title}`}
+                    onClick={() => openQuoteDrawer(item.serviceTarget)}
+                  >
+                    <ArrowRight size={16} />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
 
       {activePhoto && (
