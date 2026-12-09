@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
-import { SERVICE_GALLERY_PHOTOS } from '../data/solarData';
+import { SERVICE_GALLERY_PHOTOS, ServiceGalleryPhoto } from '../data/solarData';
 import { useQuote } from '../context/QuoteContext';
 import './ServiceGallery.css';
 
@@ -14,8 +14,6 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
   layout = 'grid',
 }) => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [isPaused, setIsPaused] = useState(false);
-  const trackRef = useRef<HTMLDivElement>(null);
   const { openQuoteDrawer } = useQuote();
 
   const isCarousel = layout === 'carousel';
@@ -37,51 +35,46 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeIndex]);
 
-  const scrollTrack = (direction: 'left' | 'right') => {
-    const el = trackRef.current;
-    if (!el) return;
-    const step = Math.min(360, Math.round(el.clientWidth * 0.85));
-
-    if (direction === 'right') {
-      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
-      if (atEnd) {
-        el.scrollTo({ left: 0, behavior: 'smooth' });
-      } else {
-        el.scrollBy({ left: step, behavior: 'smooth' });
-      }
-    } else {
-      const atStart = el.scrollLeft <= 8;
-      if (atStart) {
-        el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
-      } else {
-        el.scrollBy({ left: -step, behavior: 'smooth' });
-      }
-    }
-  };
-
-  // Gentle left-to-right auto-scroll on Home carousel (pauses on hover, touch, or open lightbox)
-  useEffect(() => {
-    if (!isCarousel || isPaused || activeIndex !== null) return;
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-
-    const timer = window.setInterval(() => {
-      const el = trackRef.current;
-      if (!el) return;
-      const step = Math.min(360, Math.round(el.clientWidth * 0.85));
-      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
-      if (atEnd) {
-        el.scrollTo({ left: 0, behavior: 'smooth' });
-      } else {
-        el.scrollBy({ left: step, behavior: 'smooth' });
-      }
-    }, 3500);
-
-    return () => window.clearInterval(timer);
-  }, [isCarousel, isPaused, activeIndex]);
-
   const activePhoto = activeIndex !== null ? SERVICE_GALLERY_PHOTOS[activeIndex] : null;
+
+  const renderCard = (item: ServiceGalleryPhoto, idx: number, keyPrefix: string) => (
+    <article key={`${keyPrefix}-${item.id}`} className={isCarousel ? 'sg-card sg-card-slide' : 'sg-card'}>
+      <button
+        type="button"
+        className="sg-image-btn"
+        onClick={() => setActiveIndex(idx)}
+        aria-label={`View ${item.title} full size`}
+      >
+        <img
+          src={item.image}
+          alt={item.title}
+          width={820}
+          height={820}
+          loading={isCarousel ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+        <span className="sg-zoom-pill">
+          <ZoomIn size={15} />
+          <span>View</span>
+        </span>
+      </button>
+
+      <div className="sg-card-footer">
+        <div>
+          <h3 className="sg-card-title">{item.title}</h3>
+          <p className="sg-card-sub">{item.subtitle}</p>
+        </div>
+        <button
+          type="button"
+          className="service-arrow-btn"
+          aria-label={`Get quote for ${item.title}`}
+          onClick={() => openQuoteDrawer(item.serviceTarget)}
+        >
+          <ArrowRight size={16} />
+        </button>
+      </div>
+    </article>
+  );
 
   return (
     <div className="service-gallery-block">
@@ -99,80 +92,31 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
         </p>
       </div>
 
-      {isCarousel && (
-        <div className="sg-carousel-controls">
-          <span className="sg-scroll-hint">Swipe or scroll left &amp; right</span>
-          <div className="sg-nav-buttons">
-            <button
-              type="button"
-              className="sg-nav-btn"
-              onClick={() => scrollTrack('left')}
-              aria-label="Scroll service posters left"
-            >
-              <ChevronLeft size={19} />
-            </button>
-            <button
-              type="button"
-              className="sg-nav-btn"
-              onClick={() => scrollTrack('right')}
-              aria-label="Scroll service posters right"
-            >
-              <ChevronRight size={19} />
-            </button>
+      {isCarousel ? (
+        <div className={`sg-marquee-viewport ${activeIndex !== null ? 'is-paused' : ''}`}>
+          <div className="sg-marquee-track">
+            <div className="sg-marquee-group">
+              {SERVICE_GALLERY_PHOTOS.map((item, idx) => renderCard(item, idx, 'g1'))}
+            </div>
+            <div className="sg-marquee-group" aria-hidden="true">
+              {SERVICE_GALLERY_PHOTOS.map((item, idx) => renderCard(item, idx, 'g2'))}
+            </div>
           </div>
+        </div>
+      ) : (
+        <div className="sg-grid">
+          {SERVICE_GALLERY_PHOTOS.map((item, idx) => renderCard(item, idx, 'grid'))}
         </div>
       )}
 
-      <div
-        ref={trackRef}
-        className={isCarousel ? 'sg-carousel-track' : 'sg-grid'}
-        onMouseEnter={() => isCarousel && setIsPaused(true)}
-        onMouseLeave={() => isCarousel && setIsPaused(false)}
-        onTouchStart={() => isCarousel && setIsPaused(true)}
-        onTouchEnd={() => isCarousel && setIsPaused(false)}
-      >
-        {SERVICE_GALLERY_PHOTOS.map((item, idx) => (
-          <article key={item.id} className={isCarousel ? 'sg-card sg-card-slide' : 'sg-card'}>
-            <button
-              type="button"
-              className="sg-image-btn"
-              onClick={() => setActiveIndex(idx)}
-              aria-label={`View ${item.title} full size`}
-            >
-              <img
-                src={item.image}
-                alt={item.title}
-                width={820}
-                height={820}
-                loading="lazy"
-                decoding="async"
-              />
-              <span className="sg-zoom-pill">
-                <ZoomIn size={15} />
-                <span>View</span>
-              </span>
-            </button>
-
-            <div className="sg-card-footer">
-              <div>
-                <h3 className="sg-card-title">{item.title}</h3>
-                <p className="sg-card-sub">{item.subtitle}</p>
-              </div>
-              <button
-                type="button"
-                className="service-arrow-btn"
-                aria-label={`Get quote for ${item.title}`}
-                onClick={() => openQuoteDrawer(item.serviceTarget)}
-              >
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-
       {activePhoto && (
-        <div className="sg-lightbox" onClick={() => setActiveIndex(null)} role="dialog" aria-modal="true" aria-label={activePhoto.title}>
+        <div
+          className="sg-lightbox"
+          onClick={() => setActiveIndex(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={activePhoto.title}
+        >
           <div className="sg-lightbox-dialog" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
