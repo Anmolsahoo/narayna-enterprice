@@ -179,15 +179,28 @@ export interface ServiceGalleryPhoto {
   subtitle: string;
   image: string;
   serviceTarget: string;
+  badge: string;
+  rating: string;
 }
 
 export const SERVICE_GALLERY_PHOTOS: ServiceGalleryPhoto[] = [
   {
     id: 'showcase-1',
     title: 'PM Surya Ghar Rooftop Solar',
-    subtitle: 'Central & State Govt Subsidy Partner • Quality Solar Panels',
+    subtitle: 'Central & State Govt Subsidy Partner • Quality Panels',
     image: '/images/services/service-showcase-1.webp',
     serviceTarget: 'Rooftop Solar Installation',
+    badge: 'Govt Subsidy',
+    rating: '4.9',
+  },
+  {
+    id: 'showcase-6',
+    title: 'Commercial & Industrial Plant',
+    subtitle: 'High-Yield Factory & Warehouse Solar Arrays',
+    image: '/images/services/service-showcase-6.webp',
+    serviceTarget: 'Commercial / Industrial Solar',
+    badge: '3-Year ROI',
+    rating: '4.9',
   },
   {
     id: 'showcase-2',
@@ -195,6 +208,17 @@ export const SERVICE_GALLERY_PHOTOS: ServiceGalleryPhoto[] = [
     subtitle: 'Smart Energy Solutions • Professional Guidance',
     image: '/images/services/service-showcase-2.webp',
     serviceTarget: 'Rooftop Solar Installation',
+    badge: '100% Trusted',
+    rating: '4.9',
+  },
+  {
+    id: 'showcase-7',
+    title: 'Hybrid Inverter & Lithium Battery',
+    subtitle: '24/7 Backup Storage • Smart App Monitoring',
+    image: '/images/services/service-showcase-7.webp',
+    serviceTarget: 'Rooftop Solar Installation',
+    badge: 'Smart Backup',
+    rating: '4.8',
   },
   {
     id: 'showcase-3',
@@ -202,6 +226,17 @@ export const SERVICE_GALLERY_PHOTOS: ServiceGalleryPhoto[] = [
     subtitle: 'Lower Electricity Bills • Eco-Friendly Sustainability',
     image: '/images/services/service-showcase-3.webp',
     serviceTarget: 'Rooftop Solar Installation',
+    badge: 'Top Rated',
+    rating: '4.9',
+  },
+  {
+    id: 'showcase-8',
+    title: 'Solar Agricultural Water Pump',
+    subtitle: 'Clean Irrigation Power • Zero Diesel Cost',
+    image: '/images/services/service-showcase-8.webp',
+    serviceTarget: 'Solar Water Heating',
+    badge: 'Farm Solar',
+    rating: '4.8',
   },
   {
     id: 'showcase-4',
@@ -209,6 +244,17 @@ export const SERVICE_GALLERY_PHOTOS: ServiceGalleryPhoto[] = [
     subtitle: 'Solar Panel Installation & Smart Home Energy',
     image: '/images/services/service-showcase-4.webp',
     serviceTarget: 'Installation & Maintenance',
+    badge: '25-Yr Output',
+    rating: '4.9',
+  },
+  {
+    id: 'showcase-9',
+    title: 'Bifacial Ground-Mount Array',
+    subtitle: 'Dual-Side Generation • Galvanized Steel Racking',
+    image: '/images/services/service-showcase-9.webp',
+    serviceTarget: 'Commercial / Industrial Solar',
+    badge: 'High Yield',
+    rating: '4.9',
   },
   {
     id: 'showcase-5',
@@ -216,6 +262,8 @@ export const SERVICE_GALLERY_PHOTOS: ServiceGalleryPhoto[] = [
     subtitle: 'Energy Bill Savings • Professional Installation',
     image: '/images/services/service-showcase-5.webp',
     serviceTarget: 'Rooftop Solar Installation',
+    badge: 'Bestseller',
+    rating: '4.9',
   },
 ];
 

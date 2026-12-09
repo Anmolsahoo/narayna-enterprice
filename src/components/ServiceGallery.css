@@ -1,3 +1,7 @@
+/* ==========================================================================
+   Solar Service Site Showcase (Sabooz-style Full-Bleed Left-to-Right Marquee)
+   ========================================================================== */
+
 .service-gallery-block {
   margin-top: 12px;
 }
@@ -8,24 +12,115 @@
   margin: 0 auto 28px;
 }
 
-/* Seamless Left-to-Right Auto-Scroll Viewport (Home Page Only — Zero Duplicate Photos) */
+/* Full-bleed Sabooz-inspired showcase band on Home */
+.sg-marquee-section {
+  padding: 52px 0 58px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4fbf5 50%, #ffffff 100%);
+  border-top: 1px solid rgba(15, 23, 42, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.sg-marquee-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.sg-marquee-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sg-marquee-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  background: rgba(46, 139, 50, 0.1);
+  color: var(--green-700);
+  border: 1px solid rgba(46, 139, 50, 0.2);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.sg-marquee-title {
+  margin: 0;
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-weight: 800;
+  color: var(--slate-900);
+  line-height: 1.2;
+}
+
+.sg-marquee-sub {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--slate-600);
+}
+
+.sg-explore-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-heading);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--orange-600);
+  white-space: nowrap;
+  transition: gap var(--transition);
+}
+
+.sg-explore-all-link:hover {
+  gap: 10px;
+}
+
+/* Full-bleed edge fade masks like Sabooz */
 .sg-carousel-viewport {
   width: 100%;
   overflow: hidden;
-  padding-block: 4px 14px;
+  position: relative;
+  padding: 12px 0 18px;
+}
+
+.sg-carousel-viewport::before,
+.sg-carousel-viewport::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 58px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.sg-carousel-viewport::before {
+  left: 0;
+  background: linear-gradient(90deg, #f8fcf9 0%, rgba(248, 252, 249, 0) 100%);
+}
+
+.sg-carousel-viewport::after {
+  right: 0;
+  background: linear-gradient(270deg, #f8fcf9 0%, rgba(248, 252, 249, 0) 100%);
 }
 
 .sg-carousel-track {
   display: flex;
   flex-direction: row;
-  gap: 20px;
+  gap: 22px;
   width: max-content;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .sg-card-slide {
-  flex: 0 0 330px;
-  width: 330px;
+  flex: 0 0 264px;
+  width: 264px;
 }
 
 .sg-grid {
@@ -35,19 +130,60 @@
 }
 
 .sg-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  background-color: var(--white);
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: var(--shadow-sm);
+  background: linear-gradient(180deg, #ffffff 0%, #fafdfa 100%);
+  border-radius: 20px;
+  border: 1px solid rgba(46, 139, 50, 0.14);
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.06),
+    0 2px 6px rgba(46, 139, 50, 0.04);
   overflow: hidden;
-  transition: transform var(--transition), box-shadow var(--transition);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
 }
 
 .sg-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-6px);
+  border-color: rgba(249, 115, 22, 0.38);
+  box-shadow:
+    0 18px 36px rgba(15, 23, 42, 0.11),
+    0 4px 12px rgba(249, 115, 22, 0.09);
+}
+
+.sg-card-badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 12px 8px;
+  background-color: var(--white);
+  border-bottom: 1px solid var(--slate-100);
+}
+
+.sg-star-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(249, 115, 22, 0.28);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--slate-900);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.sg-tag-pill {
+  background: rgba(229, 243, 222, 0.95);
+  color: var(--green-700);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
 }
 
 .sg-image-btn {
@@ -65,12 +201,12 @@
 .sg-image-btn img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   transition: transform 0.35s ease;
 }
 
 .sg-card:hover .sg-image-btn img {
-  transform: scale(1.03);
+  transform: scale(1.04);
 }
 
 .sg-zoom-pill {
@@ -80,11 +216,11 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 12px;
+  padding: 5px 11px;
   border-radius: var(--radius-pill);
   background-color: rgba(15, 23, 42, 0.78);
   color: var(--white);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 700;
   opacity: 0;
   transition: opacity var(--transition);
@@ -98,22 +234,33 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px 16px;
-  border-top: 1px solid var(--slate-100);
+  gap: 10px;
+  padding: 13px 16px 15px;
+  border-top: 1px dashed rgba(46, 139, 50, 0.16);
+}
+
+.sg-card-meta {
+  min-width: 0;
+  flex: 1;
 }
 
 .sg-card-title {
   margin: 0 0 3px;
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 800;
   color: var(--slate-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sg-card-sub {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--slate-600);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Lightbox Modal */
@@ -212,9 +359,19 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .sg-marquee-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sg-carousel-viewport::before,
+  .sg-carousel-viewport::after {
+    width: 28px;
+  }
+
   .sg-card-slide {
-    flex: 0 0 285px;
-    width: 285px;
+    flex: 0 0 245px;
+    width: 245px;
   }
 }
 
@@ -223,13 +380,17 @@
     grid-template-columns: 1fr;
   }
 
+  .sg-marquee-section {
+    padding: 40px 0 44px;
+  }
+
   .sg-carousel-track {
     gap: 16px;
   }
 
   .sg-card-slide {
-    flex: 0 0 250px;
-    width: 250px;
+    flex: 0 0 228px;
+    width: 228px;
   }
 
   .sg-zoom-pill {

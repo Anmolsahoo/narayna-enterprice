@@ -309,10 +309,11 @@ export const Home: React.FC = () => {
               <ArrowRight size={17} />
             </Link>
           </div>
-
-          <ServiceGallery compactHeader layout="carousel" />
         </div>
       </section>
+
+      {/* ================= FULL-BLEED SABOOZ-STYLE SOLAR SHOWCASE MARQUEE ================= */}
+      <ServiceGallery layout="carousel" />
 
       {/* ================= INTERACTIVE SAVINGS ESTIMATOR & WHY US ================= */}
       <section className="about-preview-section section-padding">

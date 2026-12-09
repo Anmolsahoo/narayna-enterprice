@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Award, ChevronLeft, ChevronRight, Star, X, ZoomIn } from 'lucide-react';
 import { SERVICE_GALLERY_PHOTOS } from '../data/solarData';
 import { useQuote } from '../context/QuoteContext';
 import './ServiceGallery.css';
@@ -15,13 +16,11 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
 }) => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
   const [order, setOrder] = useState<number[]>(() => SERVICE_GALLERY_PHOTOS.map((_, idx) => idx));
 
-  const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const offsetRef = useRef<number>(0);
-  const stepWidthRef = useRef<number>(350);
+  const stepWidthRef = useRef<number>(286);
   const rotatingRef = useRef<boolean>(false);
   const initializedRef = useRef<boolean>(false);
 
@@ -30,14 +29,14 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
 
   const measureStepWidth = (): number => {
     const track = trackRef.current;
-    if (!track || track.children.length === 0) return 350;
+    if (!track || track.children.length === 0) return 286;
     const first = track.children[0] as HTMLElement;
     const style = window.getComputedStyle(track);
-    const gap = parseFloat(style.columnGap || style.gap || '20') || 20;
+    const gap = parseFloat(style.columnGap || style.gap || '22') || 22;
     return first.getBoundingClientRect().width + gap;
   };
 
-  // Keep DOM order & transform offset synchronized in the exact same paint frame
+  // Synchronize recycled DOM order & GPU transform in the same paint frame
   useLayoutEffect(() => {
     if (!isCarousel) return;
     const track = trackRef.current;
@@ -57,7 +56,6 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
     track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
   }, [order, isCarousel]);
 
-  // Re-measure on viewport resize
   useEffect(() => {
     if (!isCarousel) return;
     const onResize = () => {
@@ -74,23 +72,14 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
     return () => window.removeEventListener('resize', onResize);
   }, [isCarousel]);
 
-  // Pause animation when scrolled out of view
+  // Continuous smooth left-to-right auto-scroll (9 unique items, zero duplicates)
   useEffect(() => {
-    if (!isCarousel || !viewportRef.current || !('IntersectionObserver' in window)) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => setIsVisible(entry.isIntersecting),
-      { threshold: 0.1 }
-    );
-    obs.observe(viewportRef.current);
-    return () => obs.disconnect();
-  }, [isCarousel]);
+    if (!isCarousel || isPaused || activeIndex !== null) return;
 
-  // Continuous seamless left-to-right auto-scroll with ZERO duplicate photos
-  useEffect(() => {
-    if (!isCarousel || isPaused || !isVisible || activeIndex !== null) return;
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const speedPxPerSec = prefersReduced ? 26 : 58;
 
     let lastTime = performance.now();
     let rafId = 0;
@@ -101,7 +90,6 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
 
       const track = trackRef.current;
       if (track && !rotatingRef.current) {
-        const speedPxPerSec = 52;
         const nextOffset = offsetRef.current + speedPxPerSec * dt;
 
         if (nextOffset >= 0) {
@@ -119,9 +107,8 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [isCarousel, isPaused, isVisible, activeIndex]);
+  }, [isCarousel, isPaused, activeIndex]);
 
-  // Keyboard navigation in Lightbox
   useEffect(() => {
     if (activeIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -154,25 +141,47 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
   const activePhoto = activeIndex !== null ? SERVICE_GALLERY_PHOTOS[activeIndex] : null;
   const displayIndices = isCarousel ? order : SERVICE_GALLERY_PHOTOS.map((_, idx) => idx);
 
-  return (
-    <div className="service-gallery-block">
-      <div className={compactHeader ? 'sg-header sg-header-compact' : 'section-header'}>
-        <div className="section-eyebrow">
-          <span className="eyebrow-line" />
+  const headerBlock = isCarousel ? (
+    <div className="container sg-marquee-header-row">
+      <div className="sg-marquee-title-group">
+        <span className="sg-marquee-eyebrow">
+          <Award size={14} />
           <span>Service Highlights</span>
-          <span className="eyebrow-line" />
-        </div>
-        <h2 className="section-title">
+        </span>
+        <h2 className="sg-marquee-title">
           Solar <span className="text-orange">Service Site</span> Showcase
         </h2>
-        <p className="section-subtitle">
-          Explore our PM Surya Ghar subsidy plans, rooftop solar installations, and residential clean-energy solutions.
+        <p className="sg-marquee-sub">
+          Explore our PM Surya Ghar subsidy installations, commercial plants, and residential clean-energy solutions.
         </p>
       </div>
+      <Link to="/services" className="sg-explore-all-link">
+        <span>Explore All</span>
+        <ArrowRight size={15} />
+      </Link>
+    </div>
+  ) : (
+    <div className={compactHeader ? 'sg-header sg-header-compact' : 'section-header'}>
+      <div className="section-eyebrow">
+        <span className="eyebrow-line" />
+        <span>Service Highlights</span>
+        <span className="eyebrow-line" />
+      </div>
+      <h2 className="section-title">
+        Solar <span className="text-orange">Service Site</span> Showcase
+      </h2>
+      <p className="section-subtitle">
+        Explore our PM Surya Ghar subsidy plans, rooftop solar installations, and residential clean-energy solutions.
+      </p>
+    </div>
+  );
+
+  return (
+    <div className={isCarousel ? 'sg-marquee-section' : 'service-gallery-block'}>
+      {headerBlock}
 
       <div
-        ref={viewportRef}
-        className={isCarousel ? 'sg-carousel-viewport' : undefined}
+        className={isCarousel ? 'sg-carousel-viewport' : 'sg-grid-container'}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
@@ -181,6 +190,14 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
             const item = SERVICE_GALLERY_PHOTOS[photoIdx];
             return (
               <article key={item.id} className={isCarousel ? 'sg-card sg-card-slide' : 'sg-card'}>
+                <div className="sg-card-badges">
+                  <span className="sg-star-pill">
+                    <Star size={12} fill="#F97316" color="#F97316" />
+                    <span>{item.rating}</span>
+                  </span>
+                  <span className="sg-tag-pill">{item.badge}</span>
+                </div>
+
                 <button
                   type="button"
                   className="sg-image-btn"
@@ -190,8 +207,8 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
                   <img
                     src={item.image}
                     alt={item.title}
-                    width={820}
-                    height={820}
+                    width={720}
+                    height={720}
                     loading={isCarousel ? 'eager' : 'lazy'}
                     decoding="async"
                   />
@@ -202,7 +219,7 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
                 </button>
 
                 <div className="sg-card-footer">
-                  <div>
+                  <div className="sg-card-meta">
                     <h3 className="sg-card-title">{item.title}</h3>
                     <p className="sg-card-sub">{item.subtitle}</p>
                   </div>
