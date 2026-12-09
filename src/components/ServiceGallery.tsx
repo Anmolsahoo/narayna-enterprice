@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 import { SERVICE_GALLERY_PHOTOS } from '../data/solarData';
 import { useQuote } from '../context/QuoteContext';
@@ -6,11 +6,19 @@ import './ServiceGallery.css';
 
 interface ServiceGalleryProps {
   compactHeader?: boolean;
+  layout?: 'grid' | 'carousel';
 }
 
-export const ServiceGallery: React.FC<ServiceGalleryProps> = ({ compactHeader = false }) => {
+export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
+  compactHeader = false,
+  layout = 'grid',
+}) => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
   const { openQuoteDrawer } = useQuote();
+
+  const isCarousel = layout === 'carousel';
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -28,6 +36,50 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({ compactHeader = 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeIndex]);
+
+  const scrollTrack = (direction: 'left' | 'right') => {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = Math.min(360, Math.round(el.clientWidth * 0.85));
+
+    if (direction === 'right') {
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+      if (atEnd) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    } else {
+      const atStart = el.scrollLeft <= 8;
+      if (atStart) {
+        el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: -step, behavior: 'smooth' });
+      }
+    }
+  };
+
+  // Gentle left-to-right auto-scroll on Home carousel (pauses on hover, touch, or open lightbox)
+  useEffect(() => {
+    if (!isCarousel || isPaused || activeIndex !== null) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      const el = trackRef.current;
+      if (!el) return;
+      const step = Math.min(360, Math.round(el.clientWidth * 0.85));
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+      if (atEnd) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }, 3500);
+
+    return () => window.clearInterval(timer);
+  }, [isCarousel, isPaused, activeIndex]);
 
   const activePhoto = activeIndex !== null ? SERVICE_GALLERY_PHOTOS[activeIndex] : null;
 
@@ -47,9 +99,40 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({ compactHeader = 
         </p>
       </div>
 
-      <div className="sg-grid">
+      {isCarousel && (
+        <div className="sg-carousel-controls">
+          <span className="sg-scroll-hint">Swipe or scroll left &amp; right</span>
+          <div className="sg-nav-buttons">
+            <button
+              type="button"
+              className="sg-nav-btn"
+              onClick={() => scrollTrack('left')}
+              aria-label="Scroll service posters left"
+            >
+              <ChevronLeft size={19} />
+            </button>
+            <button
+              type="button"
+              className="sg-nav-btn"
+              onClick={() => scrollTrack('right')}
+              aria-label="Scroll service posters right"
+            >
+              <ChevronRight size={19} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div
+        ref={trackRef}
+        className={isCarousel ? 'sg-carousel-track' : 'sg-grid'}
+        onMouseEnter={() => isCarousel && setIsPaused(true)}
+        onMouseLeave={() => isCarousel && setIsPaused(false)}
+        onTouchStart={() => isCarousel && setIsPaused(true)}
+        onTouchEnd={() => isCarousel && setIsPaused(false)}
+      >
         {SERVICE_GALLERY_PHOTOS.map((item, idx) => (
-          <article key={item.id} className="sg-card">
+          <article key={item.id} className={isCarousel ? 'sg-card sg-card-slide' : 'sg-card'}>
             <button
               type="button"
               className="sg-image-btn"

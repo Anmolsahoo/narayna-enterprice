@@ -310,7 +310,7 @@ export const Home: React.FC = () => {
             </Link>
           </div>
 
-          <ServiceGallery compactHeader />
+          <ServiceGallery compactHeader layout="carousel" />
         </div>
       </section>
 
