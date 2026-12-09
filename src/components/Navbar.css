@@ -2,8 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background-color: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(10px);
+  background-color: rgba(255, 255, 255, 0.98);
   border-bottom: 1px solid rgba(15, 23, 42, 0.06);
   transition: box-shadow var(--transition);
 }
@@ -123,7 +122,6 @@
 @media (max-width: 991px) {
   .site-header {
     background-color: var(--white);
-    backdrop-filter: none;
   }
 
   .desktop-nav {

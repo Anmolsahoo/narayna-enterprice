@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -37,43 +37,13 @@ export const Home: React.FC = () => {
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 992px)').matches : true
   );
-  const benefitsRef = useRef<HTMLDivElement>(null);
-  const tiltRafRef = useRef<number | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 992px)');
     const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
     mq.addEventListener('change', onChange);
-    return () => {
-      mq.removeEventListener('change', onChange);
-      if (tiltRafRef.current !== null) cancelAnimationFrame(tiltRafRef.current);
-    };
+    return () => mq.removeEventListener('change', onChange);
   }, []);
-
-  // GPU-only subtle 3D parallax tilt on desktop hero benefit cards (matches Sabooz pattern)
-  const handleHeroMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = benefitsRef.current;
-    if (!el || window.innerWidth < 992) return;
-    const { clientX, clientY } = e;
-    if (tiltRafRef.current !== null) cancelAnimationFrame(tiltRafRef.current);
-    tiltRafRef.current = requestAnimationFrame(() => {
-      const rect = el.getBoundingClientRect();
-      const x = clientX - rect.left - rect.width / 2;
-      const y = clientY - rect.top - rect.height / 2;
-      const rx = -(y / Math.max(rect.height, 1)) * 6;
-      const ry = (x / Math.max(rect.width, 1)) * 6;
-      el.style.transition = 'transform 0.14s ease-out';
-      el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-    });
-  };
-
-  const handleHeroMouseLeave = () => {
-    if (tiltRafRef.current !== null) cancelAnimationFrame(tiltRafRef.current);
-    if (benefitsRef.current) {
-      benefitsRef.current.style.transition = 'transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)';
-      benefitsRef.current.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
-    }
-  };
 
   const recommendedKw = Math.max(1, Math.round((estimatedBill / 1200) * 2) / 2);
   const monthlySave = Math.round(estimatedBill * 0.9);
@@ -84,11 +54,7 @@ export const Home: React.FC = () => {
     <div className="home-page">
       {/* ================= HERO SECTION ================= */}
       <section className="hero-section" id="home">
-        <div
-          className="hero-visual-stage"
-          onMouseMove={handleHeroMouseMove}
-          onMouseLeave={handleHeroMouseLeave}
-        >
+        <div className="hero-visual-stage">
           {isDesktop && (
             <div className="hero-bg-wrap" aria-hidden="true">
               <img
@@ -164,7 +130,7 @@ export const Home: React.FC = () => {
 
           {/* Floating Benefit Cards */}
           <div className="container hero-benefits-container">
-            <div className="benefit-cards-row" ref={benefitsRef}>
+            <div className="benefit-cards-row">
               <div className="benefit-card">
                 <div className="benefit-icon benefit-icon-amber" aria-hidden="true">
                   <Zap size={24} fill="currentColor" />

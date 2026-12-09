@@ -14,6 +14,7 @@
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
+  contain: layout style paint;
   background: linear-gradient(180deg, #e7f3fc 0%, #f5fafe 100%);
   padding-top: 46px;
   padding-bottom: 138px;
@@ -150,7 +151,6 @@
   grid-template-columns: repeat(3, 126px);
   gap: 14px;
   pointer-events: auto;
-  will-change: transform;
 }
 
 .benefit-card {
@@ -161,9 +161,8 @@
   gap: 8px;
   padding: 16px 12px;
   border-radius: 16px;
-  background-color: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
   text-align: center;
   transition: transform var(--transition), box-shadow var(--transition);
@@ -414,6 +413,8 @@
 .about-preview-section {
   background: linear-gradient(180deg, #f8fbfe 0%, #ffffff 100%);
   border-top: 1px solid rgba(15, 23, 42, 0.05);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
 }
 
 .about-preview-grid {

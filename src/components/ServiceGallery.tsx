@@ -16,8 +16,10 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
 }) => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [isPaused, setIsPaused] = useState(false);
+  const [isNearViewport, setIsNearViewport] = useState(true);
   const [order, setOrder] = useState<number[]>(() => SERVICE_GALLERY_PHOTOS.map((_, idx) => idx));
 
+  const sectionRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const offsetRef = useRef<number>(0);
   const stepWidthRef = useRef<number>(286);
@@ -72,9 +74,20 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
     return () => window.removeEventListener('resize', onResize);
   }, [isCarousel]);
 
+  // Only run marquee RAF while section is near/inside viewport to avoid off-screen CPU/GPU load
+  useEffect(() => {
+    if (!isCarousel || !sectionRef.current || !('IntersectionObserver' in window)) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setIsNearViewport(entry.isIntersecting),
+      { rootMargin: '250px 0px', threshold: 0 }
+    );
+    obs.observe(sectionRef.current);
+    return () => obs.disconnect();
+  }, [isCarousel]);
+
   // Continuous smooth right-to-left auto-scroll (9 unique items, zero duplicates)
   useEffect(() => {
-    if (!isCarousel || isPaused || activeIndex !== null) return;
+    if (!isCarousel || isPaused || !isNearViewport || activeIndex !== null) return;
 
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -108,7 +121,7 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [isCarousel, isPaused, activeIndex]);
+  }, [isCarousel, isPaused, isNearViewport, activeIndex]);
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -178,7 +191,7 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
   );
 
   return (
-    <div className={isCarousel ? 'sg-marquee-section' : 'service-gallery-block'}>
+    <div ref={sectionRef} className={isCarousel ? 'sg-marquee-section' : 'service-gallery-block'}>
       {headerBlock}
 
       <div

@@ -19,6 +19,7 @@
   border-top: 1px solid rgba(15, 23, 42, 0.05);
   position: relative;
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .sg-marquee-header-row {
@@ -137,10 +138,11 @@
   border-radius: 20px;
   border: 1px solid rgba(46, 139, 50, 0.14);
   box-shadow:
-    0 12px 28px rgba(15, 23, 42, 0.06),
+    0 10px 24px rgba(15, 23, 42, 0.05),
     0 2px 6px rgba(46, 139, 50, 0.04);
   overflow: hidden;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+  contain: layout style paint;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
 }
 
 .sg-card:hover {

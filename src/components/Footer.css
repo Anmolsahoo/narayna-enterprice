@@ -2,6 +2,8 @@
   background-color: var(--slate-900);
   color: #cbd5e1;
   padding-top: 56px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
 }
 
 .footer-grid {
