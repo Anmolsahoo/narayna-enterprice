@@ -47,9 +47,9 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
 
     if (!initializedRef.current) {
       initializedRef.current = true;
-      offsetRef.current = -step;
+      offsetRef.current = 0;
     } else if (rotatingRef.current) {
-      offsetRef.current -= step;
+      offsetRef.current += step;
       rotatingRef.current = false;
     }
 
@@ -62,7 +62,7 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
       const step = measureStepWidth();
       stepWidthRef.current = step;
       if (offsetRef.current < -step || offsetRef.current > 0) {
-        offsetRef.current = -step;
+        offsetRef.current = 0;
         if (trackRef.current) {
           trackRef.current.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
         }
@@ -72,7 +72,7 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
     return () => window.removeEventListener('resize', onResize);
   }, [isCarousel]);
 
-  // Continuous smooth left-to-right auto-scroll (9 unique items, zero duplicates)
+  // Continuous smooth right-to-left auto-scroll (9 unique items, zero duplicates)
   useEffect(() => {
     if (!isCarousel || isPaused || activeIndex !== null) return;
 
@@ -89,13 +89,14 @@ export const ServiceGallery: React.FC<ServiceGalleryProps> = ({
       lastTime = now;
 
       const track = trackRef.current;
+      const step = stepWidthRef.current;
       if (track && !rotatingRef.current) {
-        const nextOffset = offsetRef.current + speedPxPerSec * dt;
+        const nextOffset = offsetRef.current - speedPxPerSec * dt;
 
-        if (nextOffset >= 0) {
+        if (nextOffset <= -step) {
           offsetRef.current = nextOffset;
           rotatingRef.current = true;
-          setOrder((prev) => [prev[prev.length - 1], ...prev.slice(0, -1)]);
+          setOrder((prev) => [...prev.slice(1), prev[0]]);
         } else {
           offsetRef.current = nextOffset;
           track.style.transform = `translate3d(${nextOffset}px, 0, 0)`;
