@@ -5,61 +5,68 @@
 .sg-header-compact {
   text-align: center;
   max-width: 680px;
-  margin: 0 auto 30px;
+  margin: 0 auto 26px;
 }
 
-/* Continuous Left-to-Right Auto-Scroll Marquee (Home Page Only) */
-.sg-marquee-viewport {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  padding-block: 6px 14px;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
-}
-
-.sg-marquee-track {
+.sg-carousel-controls {
   display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: sgScrollLeftToRight 26s linear infinite;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
-.sg-marquee-group {
+.sg-scroll-hint {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--slate-500);
+}
+
+.sg-nav-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sg-nav-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(15, 23, 42, 0.12);
+  background-color: var(--white);
+  color: var(--slate-800);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.sg-nav-btn:hover {
+  background-color: var(--orange-500);
+  border-color: var(--orange-500);
+  color: var(--white);
+}
+
+/* Horizontal Auto-Scroll Track (Home Page Only — No Duplicates) */
+.sg-carousel-track {
   display: flex;
-  flex-shrink: 0;
+  flex-direction: row;
   gap: 20px;
-  padding-right: 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 2px 14px;
+  scrollbar-width: none;
 }
 
-@keyframes sgScrollLeftToRight {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0%, 0, 0);
-  }
-}
-
-@media (hover: hover) {
-  .sg-marquee-viewport:hover .sg-marquee-track {
-    animation-play-state: paused;
-  }
-}
-
-.sg-marquee-viewport.is-paused .sg-marquee-track {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sg-marquee-track {
-    animation: none;
-  }
+.sg-carousel-track::-webkit-scrollbar {
+  display: none;
 }
 
 .sg-card-slide {
-  flex: 0 0 320px;
-  width: 320px;
+  flex: 0 0 340px;
+  width: 340px;
 }
 
 .sg-grid {
@@ -247,8 +254,8 @@
   }
 
   .sg-card-slide {
-    flex: 0 0 280px;
-    width: 280px;
+    flex: 0 0 285px;
+    width: 285px;
   }
 }
 
@@ -258,12 +265,8 @@
   }
 
   .sg-card-slide {
-    flex: 0 0 245px;
-    width: 245px;
-  }
-
-  .sg-marquee-track {
-    animation-duration: 22s;
+    flex: 0 0 250px;
+    width: 250px;
   }
 
   .sg-zoom-pill {
