@@ -22,10 +22,10 @@
 }
 
 .brand-logo-wrap-light .brand-logo-img {
-  height: 64px;
-  width: 64px;
+  height: 84px;
+  width: 84px;
   object-fit: contain;
-  transform: scale(1.16);
+  transform: scale(1.2);
 }
 
 .footer-col h4 {

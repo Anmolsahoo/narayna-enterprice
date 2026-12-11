@@ -122,7 +122,7 @@ export const QuoteDrawer: React.FC = () => {
             <input
               id="qd-phone"
               type="tel"
-              placeholder="+91-9938488895"
+              placeholder="+91-8018706904"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
